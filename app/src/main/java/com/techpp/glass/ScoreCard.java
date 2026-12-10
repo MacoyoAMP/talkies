@@ -251,9 +251,12 @@ final class ScoreCard {
         team1.setText(line(name(m.short1, m.t1), m.s1));
         team2.setText(line(name(m.short2, m.t2), m.s2));
         team2.setVisibility(View.VISIBLE);
-        String text = m.live ? "LIVE  ·  " + m.status : !m.ended && m.start != null ? "Starts " + m.start : m.status;
+        String liveWord = Tr.t("LIVE");
+        String stText = m.status == null ? "" : Tr.t(m.status);
+        String text = m.live ? liveWord + "  ·  " + stText
+                : !m.ended && m.start != null ? Tr.t("Starts ") + m.start : stText;
         SpannableString s = new SpannableString(text == null ? "" : text);
-        if (m.live) s.setSpan(new ForegroundColorSpan(0xFFFF453A), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (m.live) s.setSpan(new ForegroundColorSpan(0xFFFF453A), 0, liveWord.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         status.setText(s);
         status.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
     }

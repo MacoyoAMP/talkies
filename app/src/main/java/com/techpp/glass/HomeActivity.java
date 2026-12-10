@@ -1520,10 +1520,13 @@ public class HomeActivity extends Activity {
         col.addView(teamLine(m.t2, m.s2, m.img2));
         TextView st = new TrTextView(this);
         st.setTag("cricketText");
-        String kind = m.kind.isEmpty() ? "" : m.kind + "  ·  ";
-        String status = m.live ? "LIVE  " + kind + m.status : !m.ended && m.start != null ? kind + "starts " + m.start : kind + m.status;
+        String kind = m.kind.isEmpty() ? "" : Tr.t(m.kind) + "  ·  ";
+        String liveWord = Tr.t("LIVE");
+        String stText = m.status == null ? "" : Tr.t(m.status);
+        String status = m.live ? liveWord + "  " + kind + stText
+                : !m.ended && m.start != null ? kind + Tr.t("starts ") + m.start : kind + stText;
         SpannableStringBuilder sb = new SpannableStringBuilder(status);
-        if (m.live) sb.setSpan(new PillSpan("LIVE", 0xFFE5383B, 0xFFFFFFFF, px(7), px(6)), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (m.live) sb.setSpan(new PillSpan("LIVE", 0xFFE5383B, 0xFFFFFFFF, px(7), px(6)), 0, liveWord.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         st.setText(sb);
         st.setSingleLine(true);
         st.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -2115,7 +2118,7 @@ public class HomeActivity extends Activity {
             if (!Tr.t("All apps").contentEquals(allAppsLabel.getText())) allAppsLabel.setText("All apps");
             return;
         }
-        SpannableStringBuilder b = new SpannableStringBuilder("All apps");
+        SpannableStringBuilder b = new SpannableStringBuilder(Tr.t("All apps"));
         int from = b.length();
         b.append("   ·   ").append(name);
         b.setSpan(new ForegroundColorSpan(theme.text2), from, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
