@@ -302,9 +302,7 @@ final class RemoteKeys {
         PackageManager pm = c.getPackageManager();
         Intent wifi = new Intent(android.provider.Settings.ACTION_WIFI_SETTINGS);
         if (action.equals(WIFI) && pm.resolveActivity(wifi, 0) != null) return wifi;
-        Intent i = new Intent(android.provider.Settings.ACTION_SETTINGS);
-        if (pm.resolveActivity(i, 0) != null) return i;
-        return new Intent(Intent.ACTION_MAIN).setClassName("com.android.tv.settings", "com.android.tv.settings.MainSettings");
+        return TvSettings.intent(c);
     }
 
     /** The app before this one, from those opened through Talkies, so pressing again flips between the two. */

@@ -53,9 +53,18 @@ final class AppEntry {
      * the link Fire TV's own Inputs menu sends. From Macario's log of a Xiaomi Fire TV.
      */
     static Intent inputIntent(android.content.Context c, String inputId) {
-        Intent fire = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("tvinput://tunenow?inputId=" + inputId))
-                .setPackage(FIRE_INPUTS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        if (c.getPackageManager().resolveActivity(fire, 0) != null) return fire;
+        android.net.Uri uri = new android.net.Uri.Builder().scheme("tvinput").authority("tunenow")
+                .appendQueryParameter("inputId", inputId)
+                .appendQueryParameter("suppressInputTuneNotification", "false")
+                .appendQueryParameter("refTag", "ir_code").build();
+        Intent fire = new Intent(Intent.ACTION_VIEW, uri).setPackage(FIRE_INPUTS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (c.getPackageManager().resolveActivity(fire, 0) != null) {
+            if (c.getPackageManager().checkPermission("com.amazon.tv.permission.TUNE_INPUT", c.getPackageName())
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED) return fire;
+            return new Intent(c, InputActivity.class).putExtra(InputActivity.EXTRA_INPUT_ID, inputId)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
         return passthrough(inputId);
     }
 
@@ -70,8 +79,9 @@ final class AppEntry {
     /**
      * Switches the TV to an input, and says whether something took the request. On Fire TV: the link its Inputs menu
      * sends, else Amazon's input switch service with the port's hardware number (HW2 is HDMI 1), which any app may
-     * call. On a TCL Fire TV (AFTDEC012E) HDMI 4 is HW5 but its switch wants 10. That service and the TCL detail are
-     * from Free My TV (MIT), tested there on Xiaomi and TCL Fire TVs. Elsewhere, Android TV's standard link.
+     * call, else Talkies' own InputActivity. On a TCL Fire TV (AFTDEC012E) HDMI 4 is HW5 but its switch wants 10.
+     * That service and the TCL detail are from Free My TV (MIT), tested there on Xiaomi and TCL Fire TVs.
+     * Elsewhere, Android TV's standard link.
      */
     static boolean openInput(android.content.Context c, String inputId, android.os.Bundle options) {
         Intent fire = inputIntent(c, inputId);
@@ -97,6 +107,14 @@ final class AppEntry {
                 } catch (RuntimeException e) {
                     android.util.Log.w("GlassHome", "Fire TV's input switch refused: " + e);
                 }
+            }
+        }
+        if (c.getPackageName().equals(fire.getComponent() != null ? fire.getComponent().getPackageName() : null)) {
+            try {
+                c.startActivity(fire, options);
+                return true;
+            } catch (RuntimeException e) {
+                android.util.Log.w("GlassHome", "Couldn't open InputActivity for " + inputId + ": " + e);
             }
         }
         try {

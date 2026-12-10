@@ -174,6 +174,8 @@ public class SleepService extends AccessibilityService {
         int code = event.getKeyCode();
         boolean up = event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled();
         keyAt = SystemClock.elapsedRealtime();
+        if (code == KeyEvent.KEYCODE_VOICE_ASSIST || code == KeyEvent.KEYCODE_SEARCH
+                || code == KeyEvent.KEYCODE_ASSIST) return false;
         if (code == KeyEvent.KEYCODE_HOME) {
             // You chose a launcher you installed yourself (Projectivy…) as the home app: Home is its, not ours.
             if (otherHome) return false;
@@ -565,19 +567,18 @@ public class SleepService extends AccessibilityService {
             if (ASSISTANT.contentEquals(pkg)) {
                 assistantAt = SystemClock.elapsedRealtime();
             } else if (stockPackages.contains(pkg.toString()) && event.getClassName() != null
-                    && (stockHomes.contains(pkg + "/" + event.getClassName())
-                        || event.getClassName().toString().endsWith("ProfileChooserActivity"))) {
+                    && isStockHomeActivity(pkg.toString(), event.getClassName().toString())) {
                 // A built-in launcher's home screen, or the "Choose an account" screen Google TV puts up when it starts.
                 long now = SystemClock.elapsedRealtime();
-                if (HomeState.inSettings) Log.i(TAG, "In the TV's settings, part of " + pkg + ": staying");
-                else if (now < powerOnUntil && keyAt < powerOnAt) {
+                HomeState.inSettings = false;
+                if (now < powerOnUntil && keyAt < powerOnAt) {
                     // The TV's launcher covered what power-on opened, with no button pressed since: open it again, once.
                     powerOnUntil = 0;
                     Log.i(TAG, pkg + " covered what power-on opened: opening it again");
                     powerOn();
                     powerOnUntil = 0;
-                } else if (SystemClock.elapsedRealtime() - assistantAt > ASSISTANT_GRACE_MS) openHome();
-                else assistantAt = SystemClock.elapsedRealtime();  // browsing the results: keep them
+                } else if (now - assistantAt > ASSISTANT_GRACE_MS) openHome();
+                else assistantAt = now;  // browsing the results: keep them
             }
         }
         String text = pendingSearch;
@@ -593,6 +594,13 @@ public class SleepService extends AccessibilityService {
             pendingSearch = null;
             Log.i(TAG, "Searched JioHotstar for " + text);
         }
+    }
+
+    private boolean isStockHomeActivity(String pkg, String className) {
+        if (className.endsWith(".MainSettingsActivity")) return false;
+        return stockHomes.contains(pkg + "/" + className)
+                || className.endsWith("ProfileChooserActivity")
+                || (pkg.equals("com.amazon.tv.launcher") && className.endsWith(".HomeActivity_vNext"));
     }
 
     @Override public void onInterrupt() { }

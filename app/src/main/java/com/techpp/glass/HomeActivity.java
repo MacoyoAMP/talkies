@@ -2611,12 +2611,8 @@ public class HomeActivity extends Activity {
      * usually still there. An idea from CleanYourTV (MIT).
      */
     private void openTvSettings() {
-        Intent i = new Intent(Settings.ACTION_SETTINGS);
-        if (pm.resolveActivity(i, 0) == null) {
-            Intent tv = new Intent(Intent.ACTION_MAIN).setClassName("com.android.tv.settings", "com.android.tv.settings.MainSettings");
-            if (pm.resolveActivity(tv, 0) != null) i = tv;
-            else Toast.makeText(this, "This TV has no settings app Talkies can open", Toast.LENGTH_SHORT).show();
-        }
+        Intent i = TvSettings.intent(this);
+        HomeState.openingSettings(this, i);
         start(i);
     }
 
