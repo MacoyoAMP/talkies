@@ -156,9 +156,9 @@ final class Trending {
 
     /** "Tamil", "French"; TMDB's own codes Android doesn't know by their name. */
     static String languageName(String code) {
-        if (code.equals("cn")) return "Cantonese";
-        String name = new Locale(code).getDisplayLanguage(Locale.ENGLISH);
-        return name.isEmpty() || name.equals(code) ? code : name;
+        if (code.equals("cn")) return Tr.on() ? "Cantonés" : "Cantonese";
+        String name = Region.language(code);
+        return name.isEmpty() ? code : name;
     }
 
     /** Counts the original languages in candidate lists, and saves them most common first (English last if absent). */

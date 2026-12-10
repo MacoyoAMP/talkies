@@ -308,8 +308,9 @@ final class Cricket {
             Date at = parseUtc(o.optString("date"));
             // Live, or starting or finished today (a Test that began days ago is still on).
             if (!m.live && !m.paused && (at == null || !today.equals(new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(at)))) continue;
+            Locale loc = Locale.getDefault();
             m.start = m.live || m.paused || m.ended || at == null ? null
-                    : new SimpleDateFormat("h:mm a", Locale.US).format(at).toLowerCase(Locale.ROOT);
+                    : new SimpleDateFormat(Tr.on() ? "HH:mm" : "h:mm a", loc).format(at).toLowerCase(loc);
             m.t1 = o.optString("t1");
             m.t2 = o.optString("t2");
             m.s1 = o.optString("s1");

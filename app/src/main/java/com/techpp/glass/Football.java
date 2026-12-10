@@ -407,14 +407,17 @@ final class Football {
         m.img2 = o.optString("img2");
         m.status = o.optString("status");
         if (american(o.optString("league"))) m.vs = "at";
-        m.name = m.full1 + " " + m.vs + " " + m.full2;
+        String vsDisp = Tr.on() && "at".equals(m.vs) ? "vs" : m.vs;
+        m.name = m.full1 + " " + vsDisp + " " + m.full2;
+        Locale loc = Locale.getDefault();
         m.start = m.live || m.ended ? null
-                : new SimpleDateFormat("h:mm a", Locale.US).format(new Date(o.optLong("at"))).toLowerCase(Locale.ROOT);
+                : new SimpleDateFormat(Tr.on() ? "HH:mm" : "h:mm a", loc).format(new Date(o.optLong("at"))).toLowerCase(loc);
         if (!m.live && !m.ended && m.status.isEmpty()) {
-            // Not today: say which day ("Sat 4:30 pm").
+            // Not today: say which day ("Sat 4:30 pm" / "sáb 16:30").
             SimpleDateFormat day = new SimpleDateFormat("yyyyMMdd", Locale.US);
             if (!day.format(new Date()).equals(day.format(new Date(o.optLong("at"))))) {
-                m.start = new SimpleDateFormat("EEE", Locale.US).format(new Date(o.optLong("at"))) + " " + m.start;
+                String wd = new SimpleDateFormat("EEE", loc).format(new Date(o.optLong("at"))).replace(".", "");
+                m.start = wd + " " + m.start;
             }
         }
         return m;

@@ -212,17 +212,17 @@ public class Screensaver extends DreamService {
         boolean h24 = DateFormat.is24HourFormat(this);
         lines.add(DateFormat.format(h24 ? "HH:mm:ss" : "h:mm:ss a", now).toString());
         colors.add(white);
-        lines.add(new java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.ENGLISH).format(now));
+        lines.add(new java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.getDefault()).format(now));
         colors.add(grey);
         if (wx == null) wx = new Weather(this);
         String w = wx.cached();
         String[] hl = wx.highLow();
-        String extra = hl == null ? null : "HIGH " + hl[0] + "  LOW " + hl[1];
+        String extra = hl == null ? null : Tr.t("HIGH " + hl[0] + "  LOW " + hl[1]);
         if (w != null) {
             String[] parts = w.split(" · ");
-            lines.add(parts[0]);
+            lines.add(Tr.t(parts[0]));
             colors.add(grey);
-            if (parts.length > 1) { lines.add(parts[1]); colors.add(blue); }
+            if (parts.length > 1) { lines.add(Tr.t(parts[1])); colors.add(blue); }
             else if (extra != null) { lines.add(extra); colors.add(grey); extra = null; }
         }
         String m = message(this);

@@ -598,31 +598,34 @@ public class HomeActivity extends Activity {
         if (m.football) {
             // League first, like cricket's match type: "● LIVE  Serie A · 52' · SAS 2–4 LAZ".
             String result = m.short1 + " " + m.s1 + "–" + m.s2 + " " + m.short2;
+            String liveTag = Tr.on() ? "● EN VIVO  " : "● LIVE  ";
+            String vsDisp = Tr.on() && "at".equals(m.vs) ? "vs" : m.vs;
             if (m.live) {
-                b.append("● LIVE  ");
-                b.setSpan(new ForegroundColorSpan(0xFFFF453A), 0, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                b.append(m.league).append("  ·  ").append(m.status).append("  ·  ").append(result);
+                b.append(liveTag);
+                b.setSpan(new ForegroundColorSpan(0xFFFF453A), 0, liveTag.length() - 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                b.append(Tr.t(m.league)).append("  ·  ").append(Tr.t(m.status)).append("  ·  ").append(result);
             } else if (!m.ended) {
-                b.append(m.league).append("  ·  ").append(m.short1).append(" ").append(m.vs).append(" ").append(m.short2)
+                b.append(Tr.t(m.league)).append("  ·  ").append(m.short1).append(" ").append(vsDisp).append(" ").append(m.short2)
                         .append(m.start == null ? "" : "  ·  " + m.start);
             } else {
-                b.append(m.league).append("  ·  ").append(result).append("  ·  ").append(m.status);
+                b.append(Tr.t(m.league)).append("  ·  ").append(result).append("  ·  ").append(Tr.t(m.status));
             }
         } else if (m.paused) {
             // "Test · AUS 329 v RSA · Day 1: Stumps": the scores, and why nobody's playing (before the " - " detail).
             String why = m.status.contains(" - ") ? m.status.substring(0, m.status.indexOf(" - ")) : m.status;
-            if (!m.kind.isEmpty()) b.append(m.kind).append("  ·  ");
+            if (!m.kind.isEmpty()) b.append(Tr.t(m.kind)).append("  ·  ");
             b.append(m.t1).append(m.s1.isEmpty() ? "" : " " + m.s1).append("  v  ").append(m.t2).append(m.s2.isEmpty() ? "" : " " + m.s2)
-                    .append("  ·  ").append(why);
+                    .append("  ·  ").append(Tr.t(why));
         } else if (m.live) {
-            b.append("● LIVE  ");
-            b.setSpan(new ForegroundColorSpan(0xFFFF453A), 0, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            if (!m.kind.isEmpty()) b.append(m.kind).append("  ·  ");
+            String liveTag = Tr.on() ? "● EN VIVO  " : "● LIVE  ";
+            b.append(liveTag);
+            b.setSpan(new ForegroundColorSpan(0xFFFF453A), 0, liveTag.length() - 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if (!m.kind.isEmpty()) b.append(Tr.t(m.kind)).append("  ·  ");
             b.append(m.t1).append(m.s1.isEmpty() ? "" : " " + m.s1).append("  v  ").append(m.t2).append(m.s2.isEmpty() ? "" : " " + m.s2);
         } else if (!m.ended) {
-            b.append(m.t1).append(" v ").append(m.t2).append(m.start == null ? "" : "  ·  " + m.start).append(m.kind.isEmpty() ? "" : "  ·  " + m.kind);
+            b.append(m.t1).append(" v ").append(m.t2).append(m.start == null ? "" : "  ·  " + m.start).append(m.kind.isEmpty() ? "" : "  ·  " + Tr.t(m.kind));
         } else {
-            b.append(m.t1).append(" v ").append(m.t2).append("  ·  ").append(m.status);
+            b.append(m.t1).append(" v ").append(m.t2).append("  ·  ").append(Tr.t(m.status));
         }
         score.setText(b);
         score.setTextColor(theme.text);
@@ -4574,7 +4577,7 @@ public class HomeActivity extends Activity {
             menu.addView(rule, lp);
         }
         TextView h = new TrTextView(this);
-        h.setText(text.toUpperCase(Locale.ROOT));
+        h.setText(Tr.t(text).toUpperCase(Locale.getDefault()));
         h.setTextSize(11);
         h.setLetterSpacing(0.12f);
         h.setTextColor(theme.text2);

@@ -73,21 +73,22 @@ final class Region {
 
     /** "India", "the US", "the UK": for "New in …". */
     static String name(String cc) {
-        switch (cc) {
-            case "US": return "the US";
-            case "GB": return "the UK";
-            case "AE": return "the UAE";
-            case "NL": return "the Netherlands";
-            case "PH": return "the Philippines";
-            default:
-                String n = new Locale("", cc).getDisplayCountry(Locale.ENGLISH);
-                return n.isEmpty() || n.length() > 14 ? cc : n;
+        if (!Tr.on()) {
+            switch (cc) {
+                case "US": return "the US";
+                case "GB": return "the UK";
+                case "AE": return "the UAE";
+                case "NL": return "the Netherlands";
+                case "PH": return "the Philippines";
+            }
         }
+        String n = new Locale("", cc).getDisplayCountry(Locale.getDefault());
+        return n.isEmpty() || n.length() > 16 ? cc : n;
     }
 
     /** "India", "United States": the country's full name, for Talkies settings → Country. */
     static String fullName(String cc) {
-        String n = new Locale("", cc).getDisplayCountry(Locale.ENGLISH);
+        String n = new Locale("", cc).getDisplayCountry(Locale.getDefault());
         return n.isEmpty() ? cc : n;
     }
 
@@ -96,10 +97,12 @@ final class Region {
 
     static boolean fahrenheit(String cc) { return FAHRENHEIT.contains(cc); }
 
-    /** "Hindi", "Korean"…: a language's English name from its ISO 639-1 code, or "" when unknown. */
+    /** "Hindi", "Korean"…: a language's name from its ISO 639-1 code, or "" when unknown. */
     static String language(String code) {
         if (code == null || code.isEmpty()) return "";
-        String n = new Locale(code).getDisplayLanguage(Locale.ENGLISH);
-        return n.equalsIgnoreCase(code) ? "" : n;
+        Locale loc = Locale.getDefault();
+        String n = new Locale(code).getDisplayLanguage(loc);
+        if (n.equalsIgnoreCase(code)) return "";
+        return n.isEmpty() ? "" : Character.toUpperCase(n.charAt(0)) + n.substring(1);
     }
 }
