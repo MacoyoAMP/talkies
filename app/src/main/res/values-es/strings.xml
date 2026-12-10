@@ -1,0 +1,4 @@
+<resources>
+    <string name="sleep_service_description">Mantiene Talkies como tu pantalla de inicio (el botón Inicio la abre, incluso sobre la pantalla de inicio de Google TV, salvo justo después de que el Asistente muestre resultados), pone la TV en reposo para Apagar ahora y el temporizador de apagado, y escribe un partido de críquet en la búsqueda de JioHotstar cuando eliges su tarjeta. Solo filtra el botón Inicio y solo vigila las ventanas de JioHotstar, Google TV y el Asistente. Cuando pulsas Inicio en una app, pregunta cuál era, para Apps recientes.</string>
+    <string name="watch_service_label">Talkies: visto recientemente</string>
+</resources>

@@ -269,7 +269,7 @@ final class SelfUpdate {
         }
 
         private static void tell(Context c, String message, String status) {
-            Toast.makeText(c, message, Toast.LENGTH_LONG).show();
+            Tr.toast(c, message, Toast.LENGTH_LONG).show();
             if (waiting != null) waiting.changed(status);
         }
     }

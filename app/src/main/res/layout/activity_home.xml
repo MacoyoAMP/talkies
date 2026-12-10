@@ -26,7 +26,7 @@
             android:layout_marginTop="98dp"
             android:orientation="vertical">
 
-            <TextView
+            <com.techpp.glass.TrTextView
                 android:id="@+id/title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -43,13 +43,13 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="-12dp"
                 android:orientation="horizontal">
-                <TextView android:id="@+id/tab_recent" style="@style/TabText" android:text="Continue" />
-                <TextView android:id="@+id/tab_trending" style="@style/TabText" android:layout_marginStart="2dp" android:text="Trending" />
-                <TextView android:id="@+id/tab_india" style="@style/TabText" android:layout_marginStart="2dp" android:text="New in India" />
+                <com.techpp.glass.TrTextView android:id="@+id/tab_recent" style="@style/TabText" android:text="Continue" />
+                <com.techpp.glass.TrTextView android:id="@+id/tab_trending" style="@style/TabText" android:layout_marginStart="2dp" android:text="Trending" />
+                <com.techpp.glass.TrTextView android:id="@+id/tab_india" style="@style/TabText" android:layout_marginStart="2dp" android:text="New in India" />
             </LinearLayout>
 
             <!-- Only while there are no picks to show: why (no TMDB key yet, or offline) -->
-            <TextView
+            <com.techpp.glass.TrTextView
                 android:id="@+id/picks_hint"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -90,7 +90,7 @@
                 <ImageView android:id="@+id/icon_bell" style="@style/IconButton" android:src="@drawable/ic_bell" android:contentDescription="App updates" android:visibility="gone" />
             </LinearLayout>
 
-            <TextView
+            <com.techpp.glass.TrTextView
                 android:id="@+id/info"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -101,7 +101,7 @@
         </LinearLayout>
 
         <!-- Cricket: the most relevant live (or today's) match, under the time and weather -->
-        <TextView
+        <com.techpp.glass.TrTextView
             android:id="@+id/score"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -113,7 +113,7 @@
             android:textSize="13sp"
             android:visibility="gone" />
 
-        <TextView
+        <com.techpp.glass.TrTextView
             android:id="@+id/credit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -133,7 +133,7 @@
             android:layout_marginTop="26dp"
             android:orientation="vertical"
             >
-            <TextView
+            <com.techpp.glass.TrTextView
                 android:id="@+id/big_weather"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -148,7 +148,7 @@
                 android:layout_marginTop="2dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
-                <TextView
+                <com.techpp.glass.TrTextView
                     android:id="@+id/big_time"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -158,7 +158,7 @@
                     android:includeFontPadding="false"
                     android:singleLine="true"
                     android:textSize="42sp" />
-                <TextView
+                <com.techpp.glass.TrTextView
                     android:id="@+id/big_ampm"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -175,7 +175,7 @@
                     android:layout_height="28dp"
                     android:layout_marginStart="16dp"
                     android:layout_marginEnd="16dp" />
-                <TextView
+                <com.techpp.glass.TrTextView
                     android:id="@+id/big_date"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -225,7 +225,7 @@
             android:clipToPadding="false"
             android:orientation="vertical" />
 
-        <TextView
+        <com.techpp.glass.TrTextView
             android:id="@+id/all_apps_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -255,7 +255,7 @@
         android:layout_height="match_parent"
         android:alpha="0" />
 
-    <TextView
+    <com.techpp.glass.TrTextView
         android:id="@+id/move_hint"
         android:layout_width="wrap_content"
         android:layout_height="28dp"

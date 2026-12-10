@@ -221,7 +221,7 @@ final class RecentsCards extends FrameLayout {
     }
 
     private TextView text(Context c, String s, float sp, int weight) {
-        TextView t = new TextView(c);
+        TextView t = new TrTextView(c);
         t.setText(s);
         t.setTextSize(sp);
         t.setTypeface(Fonts.outfit(c, weight));

@@ -175,7 +175,7 @@ final class ScoreCard {
     }
 
     private TextView line(Typeface font, int sp, int weight, int color) {
-        TextView t = new TextView(service);
+        TextView t = new TrTextView(service);
         t.setTypeface(font);
         t.setFontVariationSettings("'wght' " + weight);
         t.setFontFeatureSettings("tnum");

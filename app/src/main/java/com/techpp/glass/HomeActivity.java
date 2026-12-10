@@ -264,7 +264,7 @@ public class HomeActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         // restore-settings.sh pushed a backup: apply it before anything reads the settings.
-        if (Backup.restoreIfPresent(this)) Toast.makeText(this, "Settings restored from the backup", Toast.LENGTH_LONG).show();
+        if (Backup.restoreIfPresent(this)) Tr.toast(this, "Settings restored from the backup", Toast.LENGTH_LONG).show();
         else if (getIntent().getBooleanExtra("talkies_backup", false)) Backup.save(this);  // asked before Talkies was running
         setContentView(R.layout.activity_home);
         weigh(this::findViewById, R.id.title, 600, R.id.info, 400, R.id.score, 500, R.id.big_weather, 500, R.id.big_time, 400,
@@ -747,10 +747,10 @@ public class HomeActivity extends Activity {
     private void openPhoneMessage() {
         java.net.InetAddress lan = PhonePage.lanAddress(this);
         if (lan == null) {
-            Toast.makeText(this, "The TV isn't on a home Wi-Fi or Ethernet network, so the phone can't reach it", Toast.LENGTH_LONG).show();
+            Tr.toast(this, "The TV isn't on a home Wi-Fi or Ethernet network, so the phone can't reach it", Toast.LENGTH_LONG).show();
             return;
         }
-        TextView status = new TextView(this);
+        TextView status = new TrTextView(this);
         android.app.AlertDialog[] dialog = new android.app.AlertDialog[1];
         PhonePage page;
         try {
@@ -764,7 +764,7 @@ public class HomeActivity extends Activity {
                     String said = m.isEmpty() ? "Message removed." : "Done: it shows on the screensaver now.";
                     runOnUiThread(() -> {
                         if (dialog[0] != null) dialog[0].dismiss();
-                        Toast.makeText(HomeActivity.this, said, Toast.LENGTH_SHORT).show();
+                        Tr.toast(HomeActivity.this, said, Toast.LENGTH_SHORT).show();
                         if (zone == Z_MENU) {   // the row shows the new message, still in focus
                             int at = menuIdx;
                             openTalkiesSettings(settingsAt);
@@ -779,7 +779,7 @@ public class HomeActivity extends Activity {
                 }
             });
         } catch (java.io.IOException e) {
-            Toast.makeText(this, "Couldn't open the page for your phone", Toast.LENGTH_SHORT).show();
+            Tr.toast(this, "Couldn't open the page for your phone", Toast.LENGTH_SHORT).show();
             return;
         }
         LinearLayout box = new LinearLayout(this);
@@ -787,7 +787,7 @@ public class HomeActivity extends Activity {
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(px(24), px(8), px(24), 0);
         box.addView(qrCode(page.url), new LinearLayout.LayoutParams(px(180), px(180)));
-        TextView where = new TextView(this);
+        TextView where = new TrTextView(this);
         where.setText(page.url);
         where.setTextSize(12);
         where.setPadding(0, px(8), 0, 0);
@@ -795,7 +795,7 @@ public class HomeActivity extends Activity {
         status.setText("Waiting for your phone… The page works once, for 5 minutes.");
         status.setPadding(0, px(6), 0, 0);
         box.addView(status);
-        dialog[0] = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        dialog[0] = new TrDialogBuilder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Screensaver message")
                 .setMessage("Scan this with your phone's camera (on the same Wi-Fi as the TV), then type up to two short lines.")
                 .setView(box)
@@ -843,7 +843,7 @@ public class HomeActivity extends Activity {
         String[] lines = {"Choose Talkies in the TV's screen saver settings. If they don't list it, run this once from a computer:",
                 "adb shell settings put secure screensaver_components " + getPackageName() + "/.Screensaver"};
         for (String line : lines) {
-            TextView t = new TextView(this);
+            TextView t = new TrTextView(this);
             t.setText(line);
             t.setTextSize(15);
             t.setTextColor(theme.text);
@@ -1377,7 +1377,7 @@ public class HomeActivity extends Activity {
             header.setGravity(android.view.Gravity.CENTER_VERTICAL);
             header.setPadding(px(40), 0, px(40), 0);
             if (isScores(ch)) {
-                TextView dot = new TextView(this);
+                TextView dot = new TrTextView(this);
                 dot.setText("●");
                 dot.setTextColor(0xFFFF453A);
                 dot.setTextSize(12);
@@ -1398,7 +1398,7 @@ public class HomeActivity extends Activity {
                 il.rightMargin = px(10);
                 header.addView(icon, il);
             }
-            TextView title = new TextView(this);
+            TextView title = new TrTextView(this);
             title.setTag("chanTitle");
             title.setText(ch.title);
             title.setTextSize(16);
@@ -1437,14 +1437,14 @@ public class HomeActivity extends Activity {
             caption.setOrientation(LinearLayout.VERTICAL);
             caption.setPadding(px(42), px(6), px(40), 0);
             caption.setAlpha(0f);
-            TextView name = new TextView(this);
+            TextView name = new TrTextView(this);
             name.setTag("name");
             name.setSingleLine(true);
             name.setEllipsize(android.text.TextUtils.TruncateAt.END);
             name.setTextSize(15);
             name.setTypeface(Fonts.outfit(this, 600));
             caption.addView(name);
-            TextView meta = new TextView(this);
+            TextView meta = new TrTextView(this);
             meta.setTag("meta");
             meta.setSingleLine(true);
             meta.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -1515,7 +1515,7 @@ public class HomeActivity extends Activity {
         col.setPadding(px(14), px(12), px(14), px(10));
         col.addView(teamLine(m.t1, m.s1, m.img1));
         col.addView(teamLine(m.t2, m.s2, m.img2));
-        TextView st = new TextView(this);
+        TextView st = new TrTextView(this);
         st.setTag("cricketText");
         String kind = m.kind.isEmpty() ? "" : m.kind + "  ·  ";
         String status = m.live ? "LIVE  " + kind + m.status : !m.ended && m.start != null ? kind + "starts " + m.start : kind + m.status;
@@ -1553,14 +1553,14 @@ public class HomeActivity extends Activity {
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(px(20), px(20));
         fl.rightMargin = px(8);
         line.addView(flag, fl);
-        TextView name = new TextView(this);
+        TextView name = new TrTextView(this);
         name.setTag("cricketText");
         name.setText(team);
         name.setTextSize(15);
         name.setTypeface(Fonts.outfit(this, 600));
         name.setTextColor(theme.text);
         line.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView sc = new TextView(this);
+        TextView sc = new TrTextView(this);
         sc.setTag("cricketText");
         sc.setText(runs);
         sc.setSingleLine(true);
@@ -1589,7 +1589,7 @@ public class HomeActivity extends Activity {
         private final float padX, gap;
         private final RectF box = new RectF();
         PillSpan(String word, int fill, int text, float padX, float gap) {
-            this.word = word; this.fill = fill; this.text = text; this.padX = padX; this.gap = gap;
+            this.word = Tr.t(word); this.fill = fill; this.text = text; this.padX = padX; this.gap = gap;
         }
 
         @Override public int getSize(android.graphics.Paint p, CharSequence s, int start, int end, android.graphics.Paint.FontMetricsInt fm) {
@@ -1780,7 +1780,7 @@ public class HomeActivity extends Activity {
             card.addView(track, tl);
         }
         item.addView(card, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(PicksRow.CARD_H)));
-        TextView name = new TextView(this);
+        TextView name = new TrTextView(this);
         name.setTag("name");
         name.setText(p.title);
         name.setSingleLine(true);
@@ -1791,7 +1791,7 @@ public class HomeActivity extends Activity {
         nl.topMargin = px(9);
         nl.leftMargin = px(2);
         item.addView(name, nl);
-        TextView meta = new TextView(this);
+        TextView meta = new TrTextView(this);
         meta.setTag("meta");
         meta.setText(p.meta);
         meta.setSingleLine(true);
@@ -2109,7 +2109,7 @@ public class HomeActivity extends Activity {
     /** All apps says which app has focus ("All apps · Downloader"): some tiles are a logo with no name on it. */
     private void nameGridApp(CharSequence name) {
         if (name == null || name.length() == 0) {
-            if (!"All apps".contentEquals(allAppsLabel.getText())) allAppsLabel.setText("All apps");
+            if (!Tr.t("All apps").contentEquals(allAppsLabel.getText())) allAppsLabel.setText("All apps");
             return;
         }
         SpannableStringBuilder b = new SpannableStringBuilder("All apps");
@@ -2597,8 +2597,8 @@ public class HomeActivity extends Activity {
         }
         Intent i = p.pkg == null ? null : pm.getLeanbackLaunchIntentForPackage(p.pkg);
         if (i != null) startFromTile(i);
-        else if (p.extra instanceof Cricket.Match && ((Cricket.Match) p.extra).football) Toast.makeText(this, "Talkies doesn't know where to watch " + ("at".equals(((Cricket.Match) p.extra).vs) ? "this game" : soccer.toLowerCase(Locale.ROOT)) + " yet", Toast.LENGTH_SHORT).show();
-        else if (p.extra instanceof Cricket.Match) Toast.makeText(this, "None of your apps has a card for this match", Toast.LENGTH_SHORT).show();
+        else if (p.extra instanceof Cricket.Match && ((Cricket.Match) p.extra).football) Tr.toast(this, "Talkies doesn't know where to watch " + ("at".equals(((Cricket.Match) p.extra).vs) ? "this game" : soccer.toLowerCase(Locale.ROOT)) + " yet", Toast.LENGTH_SHORT).show();
+        else if (p.extra instanceof Cricket.Match) Tr.toast(this, "None of your apps has a card for this match", Toast.LENGTH_SHORT).show();
     }
 
     private void back() {
@@ -2798,7 +2798,7 @@ public class HomeActivity extends Activity {
         menuScroll.setBackground(rounded(theme.menuBg, theme.menuStroke, 20));
         menuScroll.scrollTo(0, 0);
         if (heading != null) {
-            TextView h = new TextView(this);
+            TextView h = new TrTextView(this);
             h.setText(heading);
             h.setTag("menuTitle");
             h.setTextSize(14);
@@ -3168,7 +3168,7 @@ public class HomeActivity extends Activity {
                 "What Inputs and its tile on Home call it, like \"Living room box\". Remove goes back to its own name.",
                 own, false, own != null, text -> {
                     setInputName(id, text);
-                    Toast.makeText(this, text.isEmpty() ? "Back to its own name" : "Named " + text, Toast.LENGTH_SHORT).show();
+                    Tr.toast(this, text.isEmpty() ? "Back to its own name" : "Named " + text, Toast.LENGTH_SHORT).show();
                     reloadApps();
                     back();
                 }), true);
@@ -3331,7 +3331,7 @@ public class HomeActivity extends Activity {
     }
 
     private TextView menuText(int sp, int color, int weight) {
-        TextView t = new TextView(this);
+        TextView t = new TrTextView(this);
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setSingleLine(true);
@@ -3387,7 +3387,7 @@ public class HomeActivity extends Activity {
         Region.choose(this, cc);
         applySports();
         tabs[2].setText("New in " + Region.name(Region.country(this)));
-        Toast.makeText(this, "Country: " + countryLabel(), Toast.LENGTH_SHORT).show();
+        Tr.toast(this, "Country: " + countryLabel(), Toast.LENGTH_SHORT).show();
         onPicks(null);
         reloadScores();
         // Back to Talkies settings, on the Country row, as Back would from the first list.
@@ -3518,7 +3518,7 @@ public class HomeActivity extends Activity {
         FrameLayout box = new FrameLayout(this);
         box.setPadding(px(20), px(4), px(20), 0);
         box.addView(field);
-        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        android.app.AlertDialog.Builder b = new TrDialogBuilder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(title).setMessage(help).setView(box)
                 .setPositiveButton("Save", (d, w) -> onSave.accept(field.getText().toString().trim()))
                 .setNegativeButton("Cancel", null);
@@ -3535,24 +3535,24 @@ public class HomeActivity extends Activity {
     private void saveKey(String file, String service, String text, int row) {
         if (text.isEmpty()) {
             Keys.write(this, file, null);
-            Toast.makeText(this, service + " key removed", Toast.LENGTH_SHORT).show();
+            Tr.toast(this, service + " key removed", Toast.LENGTH_SHORT).show();
             if (zone == Z_MENU) openKeysAndLocation(row);
             return;
         }
         String key = text.replaceAll("\\s", "");
-        Toast.makeText(this, "Checking the key with " + service + "…", Toast.LENGTH_SHORT).show();
+        Tr.toast(this, "Checking the key with " + service + "…", Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             int result = Trending.check(key);
             runOnUiThread(() -> {
                 if (result == Keys.REJECTED) {
-                    Toast.makeText(this, service + " didn't accept that key, so it wasn't saved", Toast.LENGTH_LONG).show();
+                    Tr.toast(this, service + " didn't accept that key, so it wasn't saved", Toast.LENGTH_LONG).show();
                     return;
                 }
                 if (!Keys.write(this, file, key)) {
-                    Toast.makeText(this, "Couldn't save the key", Toast.LENGTH_SHORT).show();
+                    Tr.toast(this, "Couldn't save the key", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                Toast.makeText(this, result == Keys.OK
+                Tr.toast(this, result == Keys.OK
                         ? "The key works. Picks arrive in a minute"
                         : "Couldn't reach " + service + " to check it. Saved; Talkies will try it later", Toast.LENGTH_LONG).show();
                 if (zone == Z_MENU) openKeysAndLocation(row);
@@ -3563,7 +3563,7 @@ public class HomeActivity extends Activity {
 
     private void saveLocation(String text) {
         if (!Keys.write(this, Keys.LOCATION, text)) {
-            Toast.makeText(this, "Couldn't save the location", Toast.LENGTH_SHORT).show();
+            Tr.toast(this, "Couldn't save the location", Toast.LENGTH_SHORT).show();
             return;
         }
         weather.stopAuto();   // your choice from now on: a place, or no weather
@@ -3571,7 +3571,7 @@ public class HomeActivity extends Activity {
             weatherLine = null;
             updateInfo();
         }
-        Toast.makeText(this, text.isEmpty() ? "Weather location removed" : "Saved. The weather appears in a moment",
+        Tr.toast(this, text.isEmpty() ? "Weather location removed" : "Saved. The weather appears in a moment",
                 Toast.LENGTH_SHORT).show();
         if (zone == Z_MENU) openKeysAndLocation(2);
         refreshOnline();
@@ -3584,10 +3584,10 @@ public class HomeActivity extends Activity {
     private void openPhonePage() {
         java.net.InetAddress lan = PhonePage.lanAddress(this);
         if (lan == null) {
-            Toast.makeText(this, "The TV isn't on a home Wi-Fi or Ethernet network, so the phone can't reach it", Toast.LENGTH_LONG).show();
+            Tr.toast(this, "The TV isn't on a home Wi-Fi or Ethernet network, so the phone can't reach it", Toast.LENGTH_LONG).show();
             return;
         }
-        TextView status = new TextView(this);
+        TextView status = new TrTextView(this);
         android.app.AlertDialog[] dialog = new android.app.AlertDialog[1];
         PhonePage page;
         try {
@@ -3603,7 +3603,7 @@ public class HomeActivity extends Activity {
                             ? "Weather location saved." : "Couldn't save the weather location.");
                     runOnUiThread(() -> {
                         if (dialog[0] != null) dialog[0].dismiss();
-                        Toast.makeText(HomeActivity.this, String.join("\n", lines), Toast.LENGTH_LONG).show();
+                        Tr.toast(HomeActivity.this, String.join("\n", lines), Toast.LENGTH_LONG).show();
                         if (zone == Z_MENU) openKeysAndLocation(0);
                         refreshOnline();
                     });
@@ -3615,7 +3615,7 @@ public class HomeActivity extends Activity {
                 }
             });
         } catch (java.io.IOException e) {
-            Toast.makeText(this, "Couldn't open the page for your phone", Toast.LENGTH_SHORT).show();
+            Tr.toast(this, "Couldn't open the page for your phone", Toast.LENGTH_SHORT).show();
             return;
         }
         ImageView code = qrCode(page.url);
@@ -3624,7 +3624,7 @@ public class HomeActivity extends Activity {
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(px(24), px(8), px(24), 0);
         box.addView(code, new LinearLayout.LayoutParams(px(180), px(180)));
-        TextView where = new TextView(this);
+        TextView where = new TrTextView(this);
         where.setText(page.url);
         where.setTextSize(12);
         where.setPadding(0, px(8), 0, 0);
@@ -3632,7 +3632,7 @@ public class HomeActivity extends Activity {
         status.setText("Waiting for your phone… The page works once, for 5 minutes.");
         status.setPadding(0, px(6), 0, 0);
         box.addView(status);
-        dialog[0] = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        dialog[0] = new TrDialogBuilder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Send from your phone")
                 .setMessage("Scan this with your phone's camera (on the same Wi-Fi as the TV), then paste your TMDB key "
                         + "and weather area there.")
@@ -3665,12 +3665,12 @@ public class HomeActivity extends Activity {
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(px(24), px(8), px(24), 0);
         box.addView(qrCode(SUPPORT_URL), new LinearLayout.LayoutParams(px(180), px(180)));
-        TextView where = new TextView(this);
+        TextView where = new TrTextView(this);
         where.setText("buymeacoffee.com/rajupp");
         where.setTextSize(12);
         where.setPadding(0, px(8), 0, 0);
         box.addView(where);
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new TrDialogBuilder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Support Talkies")
                 .setMessage("Talkies is free, with no ads or tracking, and built in my spare time. If you enjoy it, "
                         + "scan this with your phone to buy me a popcorn. Thank you!")
@@ -3711,13 +3711,13 @@ public class HomeActivity extends Activity {
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(px(24), px(8), px(24), 0);
         box.addView(qrCode(url), new LinearLayout.LayoutParams(px(200), px(200)));
-        TextView what = new TextView(this);
+        TextView what = new TrTextView(this);
         what.setText(device + "  ·  Android " + Build.VERSION.RELEASE + "  ·  Talkies " + version + "\n" + details);
         what.setTextSize(12);
         what.setGravity(Gravity.CENTER_HORIZONTAL);
         what.setPadding(0, px(8), 0, 0);
         box.addView(what);
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new TrDialogBuilder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Report a problem")
                 .setMessage("Scan this with your phone: it opens a bug report on GitHub with these details filled in. "
                         + "Say what happened, and add a photo of the screen if you can.")
@@ -3769,7 +3769,7 @@ public class HomeActivity extends Activity {
         if (!SleepService.watchButtons(this)) {
             prefs.edit().putBoolean("remote_keys_on", true).apply();
             SleepService.applyButtonWatching();
-            Toast.makeText(this, "Remote keys are on. On some TVs, holding Volume then changes it one step per press",
+            Tr.toast(this, "Remote keys are on. On some TVs, holding Volume then changes it one step per press",
                     Toast.LENGTH_LONG).show();
         }
         beginMenu(settingsAt, "Press the button on your remote");
@@ -3836,13 +3836,13 @@ public class HomeActivity extends Activity {
     private void setKey(int code, String action) {
         RemoteKeys.set(this, code, action);
         SleepService.applyButtonWatching();  // the first key, or the last one gone, can change whether it's on
-        Toast.makeText(this, RemoteKeys.keyName(code) + ": " + RemoteKeys.describe(this, action), Toast.LENGTH_SHORT).show();
+        Tr.toast(this, RemoteKeys.keyName(code) + ": " + RemoteKeys.describe(this, action), Toast.LENGTH_SHORT).show();
         openRemoteKeys();
     }
 
     private void setHold(int code, String action) {
         RemoteKeys.setHold(this, code, action);
-        Toast.makeText(this, "Hold " + RemoteKeys.keyName(code) + ": " + (action == null ? "same as a press"
+        Tr.toast(this, "Hold " + RemoteKeys.keyName(code) + ": " + (action == null ? "same as a press"
                 : RemoteKeys.describe(this, action)), Toast.LENGTH_SHORT).show();
         openRemoteKeys();
     }
@@ -3870,7 +3870,7 @@ public class HomeActivity extends Activity {
             return;
         }
         if (Bluetooth.adapter(this) == null) {
-            Toast.makeText(this, "This TV has no Bluetooth", Toast.LENGTH_SHORT).show();
+            Tr.toast(this, "This TV has no Bluetooth", Toast.LENGTH_SHORT).show();
             return;
         }
         if (!Bluetooth.on(this)) {
@@ -3983,13 +3983,13 @@ public class HomeActivity extends Activity {
      * computer. Everything else works without it.
      */
     private void showNotificationCommand() {
-        TextView cmd = new TextView(this);
+        TextView cmd = new TrTextView(this);
         cmd.setText(NOTIFICATION_COMMAND);
         cmd.setTextSize(13);
         cmd.setTypeface(Typeface.MONOSPACE);
         cmd.setTextIsSelectable(true);
         cmd.setPadding(px(24), px(8), px(24), 0);
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new TrDialogBuilder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Notification access")
                 .setMessage("This TV's settings have no Notification access screen, so it can't be switched on here. "
                         + "It's optional: only Continue watching, Now playing and the update bell need it. From a computer "
@@ -4017,14 +4017,14 @@ public class HomeActivity extends Activity {
 
     /** The screen with the switch that keeps the Home button on Talkies. */
     private void openHomeButtonSwitch() {
-        Toast.makeText(this, "Switch on Talkies here: it keeps the Home button on Talkies", Toast.LENGTH_LONG).show();
+        Tr.toast(this, "Switch on Talkies here: it keeps the Home button on Talkies", Toast.LENGTH_LONG).show();
         Intent i = new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.oemlink.AccessibilitySettingsActivity");
         if (pm.resolveActivity(i, 0) == null) i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
         start(i);
     }
 
     private void openRestrictedSettings() {
-        Toast.makeText(this, "Look for Allow restricted settings here. Not there? The README's Questions and fixes "
+        Tr.toast(this, "Look for Allow restricted settings here. Not there? The README's Questions and fixes "
                 + "has the one command that allows it", Toast.LENGTH_LONG).show();
         start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
     }
@@ -4050,7 +4050,7 @@ public class HomeActivity extends Activity {
         prefs.edit().putBoolean("welcome_seen", true).apply();
         beginMenu(P_SETTINGS, null);
         menuTitle("Welcome to Talkies");
-        TextView t = new TextView(this);
+        TextView t = new TrTextView(this);
         t.setText("One step left, so the Home button stays here.");
         t.setTextSize(16);
         t.setTextColor(theme.text);
@@ -4073,11 +4073,11 @@ public class HomeActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33 && (!SleepService.isRunning() || !notificationAccess()))
             addRow("Switch greyed out?", "App info → Allow restricted settings", this::openRestrictedSettings, false);
         if (!notificationAccess() && notificationScreen()) addRow("Notification access", "Continue, Now playing, the bell", () -> {
-            Toast.makeText(this, "Switch on Talkies here", Toast.LENGTH_LONG).show();
+            Tr.toast(this, "Switch on Talkies here", Toast.LENGTH_LONG).show();
             start(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
         }, false);
         else if (!notificationAccess() && ServiceRepair.canRepair(this)) addRow("Notification access", "OK switches it on", () ->
-            Toast.makeText(this, allowNotifications() ? "Notification access is on: Continue fills in a moment"
+            Tr.toast(this, allowNotifications() ? "Notification access is on: Continue fills in a moment"
                     : "Couldn't switch it on", Toast.LENGTH_LONG).show(), false);
         else if (!notificationAccess()) addRow("Notification access", "Optional · no switch on this TV", this::showNotificationCommand, true);
         if (permissionsMissing()) addRow("Wi-Fi name and Watch Next", "OK asks", () -> {
@@ -4122,7 +4122,7 @@ public class HomeActivity extends Activity {
             addRow("Turn off", "computers lose access", () -> {
                 try {
                     Settings.Global.putInt(getContentResolver(), Settings.Global.ADB_ENABLED, 0);
-                    Toast.makeText(this, "Network debugging is off. Turn it on again in Developer options.", Toast.LENGTH_LONG).show();
+                    Tr.toast(this, "Network debugging is off. Turn it on again in Developer options.", Toast.LENGTH_LONG).show();
                 } catch (RuntimeException e) {
                     Log.w(TAG, "Couldn't turn off debugging: " + e);
                     start(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
@@ -4160,7 +4160,7 @@ public class HomeActivity extends Activity {
     /** The first Continue card, as if you'd pressed OK on it. */
     private void resumeWatching() {
         recentPicks = continuePicks(RecentStore.load(this), watchNextPicks);
-        if (recentPicks.isEmpty()) Toast.makeText(this, "Nothing to continue yet", Toast.LENGTH_SHORT).show();
+        if (recentPicks.isEmpty()) Tr.toast(this, "Nothing to continue yet", Toast.LENGTH_SHORT).show();
         else openPick(recentPicks.get(0));
     }
 
@@ -4220,7 +4220,7 @@ public class HomeActivity extends Activity {
         saveOrder();
         buildAppViews();
         if (focus) root.post(() -> focusDock(dockCount - 1));
-        Toast.makeText(this, app.label + " is in the dock; " + last.label + " moved to All apps", Toast.LENGTH_SHORT).show();
+        Tr.toast(this, app.label + " is in the dock; " + last.label + " moved to All apps", Toast.LENGTH_SHORT).show();
     }
 
     /** Out of the dock to the front of All apps; the first app in All apps takes its spot. */
@@ -4235,7 +4235,7 @@ public class HomeActivity extends Activity {
         saveOrder();
         buildAppViews();
         if (focus) root.post(() -> focusDock(ai));
-        Toast.makeText(this, app.label + " moved to All apps; " + next.label + " is in the dock", Toast.LENGTH_SHORT).show();
+        Tr.toast(this, app.label + " moved to All apps; " + next.label + " is in the dock", Toast.LENGTH_SHORT).show();
     }
 
     /**
@@ -4294,7 +4294,7 @@ public class HomeActivity extends Activity {
         saveOrder();
         setHidden(pkg, true);
         reloadApps();
-        Toast.makeText(this, app.label + " hidden. Talkies settings → Hidden apps brings it back", Toast.LENGTH_LONG).show();
+        Tr.toast(this, app.label + " hidden. Talkies settings → Hidden apps brings it back", Toast.LENGTH_LONG).show();
     }
 
     /** Talkies settings → Hidden apps: OK on one shows it again (at the end of All apps). */
@@ -4366,7 +4366,7 @@ public class HomeActivity extends Activity {
         } else if (!m.ended) {
             addRow("Pin over TV", null, () -> {
                 boolean on = ScoreCard.pin(this, m);
-                Toast.makeText(this, on ? "It shows over your apps while you watch. Control Center unpins it"
+                Tr.toast(this, on ? "It shows over your apps while you watch. Control Center unpins it"
                         : "This needs Talkies' Accessibility switch: Talkies settings → Finish setup", Toast.LENGTH_LONG).show();
             }, false);
         }
@@ -4409,7 +4409,7 @@ public class HomeActivity extends Activity {
                 } else if (tabIdx == 0) {
                     buildPicksRow(0);
                 }
-                Toast.makeText(this, "Continue refreshed", Toast.LENGTH_SHORT).show();
+                Tr.toast(this, "Continue refreshed", Toast.LENGTH_SHORT).show();
             });
         });
     }
@@ -4573,7 +4573,7 @@ public class HomeActivity extends Activity {
             lp.setMargins(px(14), px(10), px(14), 0);
             menu.addView(rule, lp);
         }
-        TextView h = new TextView(this);
+        TextView h = new TrTextView(this);
         h.setText(text.toUpperCase(Locale.ROOT));
         h.setTextSize(11);
         h.setLetterSpacing(0.12f);
@@ -4584,7 +4584,7 @@ public class HomeActivity extends Activity {
     }
 
     private TextView menuTitle(String text) {
-        TextView t = new TextView(this);
+        TextView t = new TrTextView(this);
         t.setText(text);
         t.setTextSize(21);
         t.setTextColor(theme.text);
@@ -4631,7 +4631,7 @@ public class HomeActivity extends Activity {
         beginMenu(P_SETTINGS, null);
         menuTitle("New in Talkies " + versionName());
         for (String it : items) {
-            TextView t = new TextView(this);
+            TextView t = new TrTextView(this);
             t.setText(WhatsNew.styled("•  " + it));
             t.setTextSize(16);
             t.setTextColor(theme.text);
@@ -4701,7 +4701,7 @@ public class HomeActivity extends Activity {
     private void openControlCenter() {
         beginMenu(P_CONTROL, "Control Center");
         if (serviceStopped) addRow("Fix Home and Turn off", "switch Talkies off and on", () -> {
-            Toast.makeText(this, "Talkies → off, then on again", Toast.LENGTH_LONG).show();
+            Tr.toast(this, "Talkies → off, then on again", Toast.LENGTH_LONG).show();
             start(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         }, false);
         addRow("Talkies settings", null, () -> openTalkiesSettings(P_CONTROL), false);
@@ -4723,7 +4723,7 @@ public class HomeActivity extends Activity {
         final View[] anim = new View[1];
         anim[0] = addRow("Animations", animationLabel(), () -> {
             if (!cycleAnimations()) {
-                Toast.makeText(this, "Needs the WRITE_SECURE_SETTINGS grant (see the README)", Toast.LENGTH_LONG).show();
+                Tr.toast(this, "Needs the WRITE_SECURE_SETTINGS grant (see the README)", Toast.LENGTH_LONG).show();
                 return;
             }
             setStatus(anim[0], animationLabel());
@@ -4790,10 +4790,10 @@ public class HomeActivity extends Activity {
             prefs.edit().putString("screensaver", next).apply();
             setStatus(ss[0], screensaverLabel());
             if (next.equals("picks") && lowMemory()) {
-                Toast.makeText(this, "Picks can make the screensaver slow on a TV with this little memory. Clock or Wallpaper is lighter",
+                Tr.toast(this, "Picks can make the screensaver slow on a TV with this little memory. Clock or Wallpaper is lighter",
                         Toast.LENGTH_LONG).show();
             } else if (!screensaverChosen()) {
-                Toast.makeText(this, "To use it, select TV's screensaver, just below", Toast.LENGTH_LONG).show();
+                Tr.toast(this, "To use it, select TV's screensaver, just below", Toast.LENGTH_LONG).show();
             }
         }, true);
         final View[] sc = new View[1];
@@ -4972,13 +4972,13 @@ public class HomeActivity extends Activity {
             // it is the way back; its App info page has Uninstall and Disable.
             String name = String.valueOf(other.loadLabel(pm));
             addRow("Home app", name, () -> {
-                Toast.makeText(this, "Uninstall or disable " + name + " here, then press Home: Talkies takes over",
+                Tr.toast(this, "Uninstall or disable " + name + " here, then press Home: Talkies takes over",
                         Toast.LENGTH_LONG).show();
                 start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + other.activityInfo.packageName)));
             }, false);
         }
         else if (isGoogleTvLauncher()) addRow("Home app", SleepService.isRunning() ? "Talkies" : currentHomeName(), () -> {
-            Toast.makeText(this, "To use another home screen, turn off Talkies here. Turn it back on to come back to Talkies",
+            Tr.toast(this, "To use another home screen, turn off Talkies here. Turn it back on to come back to Talkies",
                     Toast.LENGTH_LONG).show();
             Intent i = new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.oemlink.AccessibilitySettingsActivity");
             if (pm.resolveActivity(i, 0) == null) i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
@@ -5089,7 +5089,7 @@ public class HomeActivity extends Activity {
             stopFolder();
             removeOwnWallpaper();
             loadWallpaper();
-            Toast.makeText(this, "Your picture is removed", Toast.LENGTH_SHORT).show();
+            Tr.toast(this, "Your picture is removed", Toast.LENGTH_SHORT).show();
         }, false);
         showMenu(420);
     }
@@ -5133,7 +5133,7 @@ public class HomeActivity extends Activity {
         if (own != null && own.isFile()) addRow("Original image", null, () -> {
             own.delete();
             reloadApps();
-            Toast.makeText(this, labelOf(pkg) + " has its own image again", Toast.LENGTH_SHORT).show();
+            Tr.toast(this, labelOf(pkg) + " has its own image again", Toast.LENGTH_SHORT).show();
         }, false);
         showMenu(380);
     }
@@ -5142,11 +5142,11 @@ public class HomeActivity extends Activity {
     private void pictureSaved(String pkg, boolean ok) {
         if (pkg == null) {
             if (ok) stopFolder();
-            Toast.makeText(this, ok ? "Your picture is the wallpaper now" : "Couldn't use that picture", Toast.LENGTH_SHORT).show();
+            Tr.toast(this, ok ? "Your picture is the wallpaper now" : "Couldn't use that picture", Toast.LENGTH_SHORT).show();
             if (ok) loadWallpaper();
             return;
         }
-        Toast.makeText(this, ok ? "Your picture is on " + labelOf(pkg) + " now" : "Couldn't use that picture", Toast.LENGTH_SHORT).show();
+        Tr.toast(this, ok ? "Your picture is on " + labelOf(pkg) + " now" : "Couldn't use that picture", Toast.LENGTH_SHORT).show();
         if (ok) reloadApps();
     }
 
@@ -5207,11 +5207,11 @@ public class HomeActivity extends Activity {
     private void openPhoneWallpaper() {
         java.net.InetAddress lan = PhonePage.lanAddress(this);
         if (lan == null) {
-            Toast.makeText(this, "The TV isn't on a home Wi-Fi or Ethernet network, so the phone can't reach it", Toast.LENGTH_LONG).show();
+            Tr.toast(this, "The TV isn't on a home Wi-Fi or Ethernet network, so the phone can't reach it", Toast.LENGTH_LONG).show();
             return;
         }
         final String target = pictureFor;
-        TextView status = new TextView(this);
+        TextView status = new TrTextView(this);
         android.app.AlertDialog[] dialog = new android.app.AlertDialog[1];
         PhonePage page;
         try {
@@ -5236,7 +5236,7 @@ public class HomeActivity extends Activity {
                 }
             });
         } catch (java.io.IOException e) {
-            Toast.makeText(this, "Couldn't open the page for your phone", Toast.LENGTH_SHORT).show();
+            Tr.toast(this, "Couldn't open the page for your phone", Toast.LENGTH_SHORT).show();
             return;
         }
         LinearLayout box = new LinearLayout(this);
@@ -5244,7 +5244,7 @@ public class HomeActivity extends Activity {
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(px(24), px(8), px(24), 0);
         box.addView(qrCode(page.url), new LinearLayout.LayoutParams(px(180), px(180)));
-        TextView where = new TextView(this);
+        TextView where = new TrTextView(this);
         where.setText(page.url);
         where.setTextSize(12);
         where.setPadding(0, px(8), 0, 0);
@@ -5252,7 +5252,7 @@ public class HomeActivity extends Activity {
         status.setText("Waiting for your phone… The page works once, for 5 minutes.");
         status.setPadding(0, px(6), 0, 0);
         box.addView(status);
-        dialog[0] = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        dialog[0] = new TrDialogBuilder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(target == null ? "Wallpaper from your phone" : "A picture for " + labelOf(target))
                 .setMessage("Scan this with your phone's camera (on the same Wi-Fi as the TV), then choose a photo.")
                 .setView(box)
@@ -5328,7 +5328,7 @@ public class HomeActivity extends Activity {
         for (String[] pic : pics) {
             Uri uri = Uri.parse(pic[0]);
             View row = addRow(pic[1], pic[2], () -> {
-                if (target == null) Toast.makeText(this, "Setting the wallpaper…", Toast.LENGTH_SHORT).show();
+                if (target == null) Tr.toast(this, "Setting the wallpaper…", Toast.LENGTH_SHORT).show();
                 background.execute(() -> {
                     boolean ok = savePicture(() -> {
                         try { return getContentResolver().openInputStream(uri); }
@@ -5362,8 +5362,8 @@ public class HomeActivity extends Activity {
     private void useFolder(String volume, String id, String name) {
         prefs.edit().putString("wall_folder", volume + "/" + id).putString("wall_folder_name", name)
                 .remove("wall_folder_last").remove("wall_folder_day").apply();
-        Toast.makeText(this, "Setting the wallpaper…", Toast.LENGTH_SHORT).show();
-        nextFromFolder(() -> Toast.makeText(this, ownWallpaper() ? "A new picture from " + name + " each day"
+        Tr.toast(this, "Setting the wallpaper…", Toast.LENGTH_SHORT).show();
+        nextFromFolder(() -> Tr.toast(this, ownWallpaper() ? "A new picture from " + name + " each day"
                 : "Couldn't use a picture from " + name, Toast.LENGTH_SHORT).show());
     }
 
@@ -5456,7 +5456,7 @@ public class HomeActivity extends Activity {
 
     private void setPowerOn(String mode, String open, String label) {
         prefs.edit().putString("home_at_power_on", mode).putString("power_on_open", open).putString("power_on_label", label).apply();
-        Toast.makeText(this, "At power-on: " + wakeLabel(), Toast.LENGTH_SHORT).show();
+        Tr.toast(this, "At power-on: " + wakeLabel(), Toast.LENGTH_SHORT).show();
         openTalkiesSettings(settingsAt);
         int at = menuItems.indexOf(powerOnRow);
         if (at >= 0) focusMenu(at);
@@ -5689,7 +5689,7 @@ public class HomeActivity extends Activity {
             return true;
         } catch (ActivityNotFoundException | SecurityException e) {
             prefs.edit().remove("shortcut_" + key).apply();
-            Toast.makeText(this, "The screen you chose isn't there any more, so the TV's own opens", Toast.LENGTH_LONG).show();
+            Tr.toast(this, "The screen you chose isn't there any more, so the TV's own opens", Toast.LENGTH_LONG).show();
             return false;
         }
     }
@@ -5762,7 +5762,7 @@ public class HomeActivity extends Activity {
                 }, false);
                 for (String[] r : rows) addRow(r[0], r[1].substring(0, r[1].indexOf('/')), () -> {
                     prefs.edit().putString("shortcut_" + key, r[1]).apply();
-                    Toast.makeText(this, SHORTCUTS[k][1] + " opens " + r[0] + ". Try it from Control Center", Toast.LENGTH_LONG).show();
+                    Tr.toast(this, SHORTCUTS[k][1] + " opens " + r[0] + ". Try it from Control Center", Toast.LENGTH_LONG).show();
                     openShortcuts();
                 }, false);
                 if (more > 0) addRow("Show every screen", String.valueOf(more), () -> openShortcutPicker(k, true), false);
@@ -5918,7 +5918,7 @@ public class HomeActivity extends Activity {
 
     /** Turning off needs the accessibility helper, which only you can switch on. Take you there. */
     private void needsTurnOffSetup() {
-        Toast.makeText(this, "To turn the TV off, switch on \"" + getString(R.string.sleep_service_label)
+        Tr.toast(this, "To turn the TV off, switch on \"" + getString(R.string.sleep_service_label)
                 + "\" in Accessibility", Toast.LENGTH_LONG).show();
         closeMenu();
         Intent i = new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.oemlink.AccessibilitySettingsActivity");
@@ -6236,7 +6236,7 @@ public class HomeActivity extends Activity {
         boolean show = serviceStopped && moveHint.getVisibility() != View.VISIBLE;
         if (serviceNote == null) {
             if (!show) return;
-            serviceNote = new TextView(this);
+            serviceNote = new TrTextView(this);
             serviceNote.setText("Home, Turn off and Remote keys stopped working  ·  Control Center → Fix");
             serviceNote.setTextSize(13);
             serviceNote.setTypeface(getResources().getFont(R.font.outfit));
@@ -6294,7 +6294,7 @@ public class HomeActivity extends Activity {
             boolean news = SelfUpdate.checkIfStale(this);
             runOnUiThread(() -> {
                 onUpdates();
-                if (news) Toast.makeText(this, "Talkies " + SelfUpdate.available(this) + " is out: the bell, top right, installs it",
+                if (news) Tr.toast(this, "Talkies " + SelfUpdate.available(this) + " is out: the bell, top right, installs it",
                         Toast.LENGTH_LONG).show();
             });
         });
@@ -6323,7 +6323,7 @@ public class HomeActivity extends Activity {
         // backup-settings.sh: write files/talkies-backup.json for it to pull. restore-settings.sh: start again, so
         // onCreate applies the file it pushed.
         if (intent.getBooleanExtra("talkies_backup", false)) {
-            Toast.makeText(this, Backup.save(this) ? "Settings backed up" : "Couldn't back up the settings", Toast.LENGTH_SHORT).show();
+            Tr.toast(this, Backup.save(this) ? "Settings backed up" : "Couldn't back up the settings", Toast.LENGTH_SHORT).show();
             return;
         }
         if (intent.getBooleanExtra("talkies_restore", false)) {

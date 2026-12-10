@@ -8,7 +8,7 @@
     android:paddingStart="14dp"
     android:paddingEnd="14dp">
 
-    <TextView
+    <com.techpp.glass.TrTextView
         android:id="@+id/input_label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -17,7 +17,7 @@
         android:singleLine="true"
         android:textSize="16sp" />
 
-    <TextView
+    <com.techpp.glass.TrTextView
         android:id="@+id/input_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

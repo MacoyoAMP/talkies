@@ -56,7 +56,7 @@ public final class InputActivity extends Activity {
     }
 
     private void showFailure(String message) {
-        TextView text = new TextView(this);
+        TextView text = new TrTextView(this);
         text.setText(message + "\n\nPress Back to return to Talkies.");
         text.setTextColor(Color.WHITE);
         text.setTextSize(20);

@@ -151,7 +151,7 @@ public class Screensaver extends DreamService {
     }
 
     private TextView text(Typeface font, int sp, int weight, int color) {
-        TextView t = new TextView(this);
+        TextView t = new TrTextView(this);
         t.setTypeface(font);
         t.setFontVariationSettings("'wght' " + weight);
         t.setTextSize(sp);

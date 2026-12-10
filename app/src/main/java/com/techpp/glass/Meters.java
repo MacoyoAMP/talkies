@@ -81,8 +81,8 @@ public class Meters extends View {
         float base = top + 11 * dp;
         label.setColor((text & 0x00FFFFFF) | 0xCC000000);
         value.setColor((text & 0x00FFFFFF) | 0x99000000);
-        c.drawText(name, 0, base, label);
-        c.drawText(free, w, base, value);
+        c.drawText(Tr.t(name), 0, base, label);
+        c.drawText(Tr.t(free), w, base, value);
         float y = base + 5 * dp, t = 3 * dp;
         bar.setColor((text & 0x00FFFFFF) | 0x38000000);
         r.set(0, y, w, y + t);

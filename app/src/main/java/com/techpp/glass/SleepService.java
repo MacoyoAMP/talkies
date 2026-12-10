@@ -348,12 +348,12 @@ public class SleepService extends AccessibilityService {
             bg.setCornerRadius(18 * dp);
             bg.setStroke(Math.round(dp), 0x33FFFFFF);
             warning.setBackground(bg);
-            warningText = new TextView(this);
+            warningText = new TrTextView(this);
             warningText.setTextColor(0xFFF5F5F7);
             warningText.setTextSize(20);
             warningText.setTypeface(getResources().getFont(R.font.outfit));
             warningText.setFontVariationSettings("'wght' 600");
-            TextView hint = new TextView(this);
+            TextView hint = new TrTextView(this);
             hint.setText("Press OK for 15 more minutes");
             hint.setTextColor(0xFFA1A1A6);
             hint.setTextSize(14);
