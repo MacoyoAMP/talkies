@@ -960,6 +960,14 @@ public class HomeActivity extends Activity {
                 all.add(new AppEntry(ri.activityInfo, String.valueOf(ri.loadLabel(pm)).trim(), false));
             }
         }
+        // On Fire TV, Amazon Appstore only exposes a LAUNCHER entry; keep it visible even if Phone apps is hidden.
+        if (!seen.contains(SleepService.FIRE_APPSTORE) && !hidden.contains(SleepService.FIRE_APPSTORE)) {
+            ResolveInfo store = pm.resolveActivity(
+                    new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(SleepService.FIRE_APPSTORE), 0);
+            if (store != null && store.activityInfo != null && seen.add(SleepService.FIRE_APPSTORE)) {
+                all.add(new AppEntry(store.activityInfo, String.valueOf(store.loadLabel(pm)).trim(), false));
+            }
+        }
         // Inputs you put on Home (Talkies settings → Inputs on Home): tiles that switch the TV to them.
         Set<String> onHome = homeInputs();
         if (!onHome.isEmpty()) {
@@ -2638,8 +2646,9 @@ public class HomeActivity extends Activity {
 
     private void startApp(Intent i, Bundle options) {
         try {
-            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options);
             String pkg = i.getPackage() != null ? i.getPackage() : i.getComponent() != null ? i.getComponent().getPackageName() : null;
+            if (SleepService.FIRE_APPSTORE.equals(pkg)) SleepService.allowFireAppstore();
+            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options);
             if (pkg != null && !pkg.equals(getPackageName())) RecentApps.note(this, pkg);
         } catch (ActivityNotFoundException | SecurityException ex) {
             Log.w(TAG, "Cannot start " + i, ex);

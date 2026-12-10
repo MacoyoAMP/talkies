@@ -64,6 +64,9 @@ public class SleepService extends AccessibilityService {
     private static String pendingSearch;
     private static long pendingUntil;
     private static final String ASSISTANT = "com.google.android.katniss";
+    static final String FIRE_APPSTORE = "com.amazon.venezia";
+    private static volatile long allowFireStoreUntil;
+    static void allowFireAppstore() { allowFireStoreUntil = SystemClock.elapsedRealtime() + 2_500; }
     /** The built-in launchers' home screens (package/class), found at start. */
     private final java.util.Set<String> stockHomes = new java.util.HashSet<>();
     private final java.util.Set<String> stockPackages = new java.util.HashSet<>();
@@ -566,11 +569,17 @@ public class SleepService extends AccessibilityService {
         if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && pkg != null) {
             if (ASSISTANT.contentEquals(pkg)) {
                 assistantAt = SystemClock.elapsedRealtime();
+            } else if (FIRE_APPSTORE.contentEquals(pkg)) {
+                allowFireAppstore();
             } else if (stockPackages.contains(pkg.toString()) && event.getClassName() != null
                     && isStockHomeActivity(pkg.toString(), event.getClassName().toString())) {
                 // A built-in launcher's home screen, or the "Choose an account" screen Google TV puts up when it starts.
                 long now = SystemClock.elapsedRealtime();
                 HomeState.inSettings = false;
+                if (now < allowFireStoreUntil) {
+                    Log.i(TAG, "Fire TV Appstore opened via " + pkg + ": staying");
+                    return;
+                }
                 if (now < powerOnUntil && keyAt < powerOnAt) {
                     // The TV's launcher covered what power-on opened, with no button pressed since: open it again, once.
                     powerOnUntil = 0;
